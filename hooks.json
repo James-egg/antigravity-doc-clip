@@ -1,0 +1,24 @@
+{
+  "doc-clip-detector": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project --python 3.12 python -B -X utf8 hooks/lifecycle.py",
+            "timeout": 25
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "uv run --no-project --python 3.12 python -B -X utf8 hooks/lifecycle.py",
+        "timeout": 25
+      }
+    ]
+  }
+}

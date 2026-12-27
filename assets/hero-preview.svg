@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340" fill="none">
+  <defs>
+    <linearGradient id="brandG" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="wordG" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="pptG" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="pdfG" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Card Shell -->
+  <rect x="10" y="10" width="800" height="320" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+  <!-- Header -->
+  <path d="M11 26C11 17.7157 17.7157 11 26 11H794C802.284 11 809 17.7157 809 26V64H11V26Z" fill="#F6F8FA"/>
+  <line x1="11" y1="64" x2="809" y2="64" stroke="#EEF1F5"/>
+  <rect x="26" y="24" width="28" height="28" rx="8" fill="url(#brandG)"/>
+  <path d="M36 33H42L45 36V44H36V33Z" stroke="#FFF" stroke-width="1.8"/>
+  <text x="64" y="36" fill="#18181B" font-family="Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700">Doc Clip · 3 Documents Generated</text>
+  <text x="64" y="52" fill="#71717A" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5">Visual preview, inline rename, ZIP bundle &amp; native file copy (Ctrl+V / Cmd+V)</text>
+
+  <!-- Toggle & Lang -->
+  <rect x="648" y="29" width="34" height="18" rx="9" fill="#2563EB"/>
+  <circle cx="673" cy="38" r="6" fill="#FFFFFF"/>
+  <text x="688" y="42" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="12">Auto-copy</text>
+  <rect x="758" y="27" width="36" height="22" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="767" y="42" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600">中文</text>
+
+  <!-- Row 1: Word (Copied state!) -->
+  <g transform="translate(26, 78)">
+    <rect x="0" y="2" width="42" height="42" rx="10" fill="url(#wordG)"/>
+    <text x="6" y="27" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" font-weight="700">WORD</text>
+    <text x="56" y="18" fill="#18181B" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600">Q4_Product_Proposal.docx</text>
+    <text x="56" y="35" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5">142.8 KB · 18 paras · 2 tables · 2026-12-25 18:40</text>
+    <rect x="634" y="8" width="134" height="30" rx="7" fill="#10B981"/>
+    <text x="652" y="27" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">✓ Copied · Ctrl+V</text>
+
+    <!-- Sub pills -->
+    <rect x="56" y="46" width="66" height="22" rx="6" fill="#EFF6FF" stroke="#3B82F6"/>
+    <text x="68" y="61" fill="#2563EB" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600">Preview</text>
+    <rect x="128" y="46" width="74" height="22" rx="6" fill="#F6F8FA" stroke="#E4E4E7"/>
+    <text x="139" y="61" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11">Copy Text</text>
+    <rect x="208" y="46" width="52" height="22" rx="6" fill="#F6F8FA" stroke="#E4E4E7"/>
+    <text x="220" y="61" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11">Open</text>
+    <rect x="266" y="46" width="58" height="22" rx="6" fill="#F6F8FA" stroke="#E4E4E7"/>
+    <text x="278" y="61" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11">Reveal</text>
+  </g>
+  <line x1="11" y1="158" x2="809" y2="158" stroke="#EEF1F5"/>
+
+  <!-- Row 2: PPTX -->
+  <g transform="translate(26, 170)">
+    <rect x="0" y="2" width="42" height="42" rx="10" fill="url(#pptG)"/>
+    <text x="11" y="27" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" font-weight="700">PPT</text>
+    <text x="56" y="18" fill="#18181B" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600">Executive_Deck_Final.pptx</text>
+    <text x="56" y="35" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5">2.4 MB · 12 slides · 2026-12-25 18:40</text>
+    <rect x="664" y="8" width="104" height="30" rx="7" fill="#2563EB"/>
+    <text x="688" y="27" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Copy File</text>
+  </g>
+  <line x1="11" y1="226" x2="809" y2="226" stroke="#EEF1F5"/>
+
+  <!-- Row 3: PDF -->
+  <g transform="translate(26, 236)">
+    <rect x="0" y="2" width="42" height="42" rx="10" fill="url(#pdfG)"/>
+    <text x="11" y="27" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="10.5" font-weight="700">PDF</text>
+    <text x="56" y="18" fill="#18181B" font-family="Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600">Contract_Summary_Signed.pdf</text>
+    <text x="56" y="35" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5">618.0 KB · 6 pages · 2026-12-25 18:40</text>
+    <rect x="664" y="8" width="104" height="30" rx="7" fill="#2563EB"/>
+    <text x="688" y="27" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Copy File</text>
+  </g>
+
+  <!-- Footer -->
+  <path d="M11 288H809V314C809 322.284 802.284 329 794 329H26C17.7157 329 11 322.284 11 314V288Z" fill="#F6F8FA"/>
+  <line x1="11" y1="288" x2="809" y2="288" stroke="#EEF1F5"/>
+  <text x="26" y="313" fill="#71717A" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5">Press Ctrl+V / Cmd+V in Slack, WeChat, Feishu, Email, or Desktop to paste file(s)</text>
+  <rect x="526" y="295" width="96" height="27" rx="6" fill="#2563EB"/>
+  <text x="541" y="313" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" font-weight="600">Copy All (3)</text>
+  <rect x="628" y="295" width="88" height="27" rx="6" fill="#FFFFFF" stroke="#D4D4D8"/>
+  <text x="641" y="313" fill="#18181B" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" font-weight="500">ZIP &amp; Copy</text>
+  <text x="726" y="313" fill="#52525B" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5">Doc Dock (14)</text>
+</svg>

@@ -1,0 +1,36 @@
+[project]
+name = "antigravity-doc-clip"
+version = "0.3.2"
+description = "Antigravity MCP App plugin for visual preview, inline rename, ZIP bundling, and one-click OS file clipboard copying."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "James-egg" },
+]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.0,<3",
+    "python-docx>=1.1,<2",
+    "python-pptx>=1.0,<2",
+    "pypdf>=5.0,<8",
+    "pypdfium2>=4.30,<6",
+    "pillow>=10.0,<14",
+    "openpyxl>=3.1,<4",
+    "pywin32>=306; sys_platform == 'win32'",
+]
+
+[project.urls]
+Homepage = "https://github.com/James-egg/antigravity-doc-clip"
+Repository = "https://github.com/James-egg/antigravity-doc-clip"
+Issues = "https://github.com/James-egg/antigravity-doc-clip/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0,<9",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false

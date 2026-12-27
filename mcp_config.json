@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "doc-clip": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--no-project",
+        "--python",
+        "3.12",
+        "--with-requirements",
+        "${PLUGIN_ROOT}/requirements.txt",
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "${PLUGIN_ROOT}/server/main.py",
+        "--data-dir",
+        "${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doc Clip</title>
+<style>
+  :root {
+    --bg-primary: var(--color-background-primary, #ffffff);
+    --bg-secondary: var(--color-background-secondary, #f6f8fa);
+    --bg-tertiary: var(--color-background-tertiary, #eef1f5);
+    --bg-success: var(--color-background-success, rgba(16, 185, 129, 0.14));
+    --bg-danger: var(--color-background-danger, rgba(239, 68, 68, 0.12));
+    --bg-info: var(--color-background-info, rgba(37, 99, 235, 0.12));
+    --text-primary: var(--color-text-primary, #18181b);
+    --text-secondary: var(--color-text-secondary, #52525b);
+    --text-tertiary: var(--color-text-tertiary, #71717a);
+    --text-success: var(--color-text-success, #059669);
+    --text-danger: var(--color-text-danger, #dc2626);
+    --text-info: var(--color-text-info, #2563eb);
+    --border-primary: var(--color-border-primary, rgba(0, 0, 0, 0.10));
+    --border-secondary: var(--color-border-secondary, rgba(0, 0, 0, 0.06));
+    --ring-primary: var(--color-ring-primary, #2563eb);
+    --font-ui: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-text: #ffffff;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 7px;
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: var(--color-background-primary, #16181d);
+    --bg-secondary: var(--color-background-secondary, #1e2128);
+    --bg-tertiary: var(--color-background-tertiary, #272b34);
+    --text-primary: var(--color-text-primary, #f4f4f5);
+    --text-secondary: var(--color-text-secondary, #a1a1aa);
+    --text-tertiary: var(--color-text-tertiary, #71717a);
+    --border-primary: var(--color-border-primary, rgba(255, 255, 255, 0.12));
+    --border-secondary: var(--color-border-secondary, rgba(255, 255, 255, 0.07));
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.mode-dock {
+    background: var(--bg-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shell {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.mode-dock .shell {
+    border: none;
+    border-radius: 0;
+    min-height: 100vh;
+    flex: 1;
+  }
+
+  #list-region {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.mode-dock #list-region {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-secondary);
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .title-wrap {
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .subtitle {
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--bg-success);
+    color: var(--text-success);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    padding: 2.5px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border-primary);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .lang-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  /* Auto-copy toggle switch */
+  .toggle-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .toggle-wrap input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    transition: background 0.18s ease, border-color 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+
+  .toggle-wrap input:checked + .switch {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .toggle-wrap input:checked + .switch::after {
+    transform: translateX(14px);
+    background: #ffffff;
+  }
+
+  .toggle-wrap input:focus-visible + .switch {
+    outline: 2px solid var(--ring-primary);
+    outline-offset: 2px;
+  }
+
+  /* Dock controls */
+  .dock-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-secondary);
+    background: var(--bg-primary);
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .search-input-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 6px 10px 6px 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-primary);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--ring-primary);
+  }
+
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-primary);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .pill-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .pill-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* File list */
+  .file-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.mode-dock .file-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .file-item {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-secondary);
+    transition: background 0.12s ease;
+  }
+
+  .file-item:last-child {
+    border-bottom: none;
+  }
+
+  .file-item:hover {
+    background: var(--bg-secondary);
+  }
+
+  .file-item.missing {
+    opacity: 0.62;
+  }
+
+  .file-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .file-check {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .type-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+    color: #ffffff;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+  }
+
+  .type-word { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
+  .type-ppt { background: linear-gradient(145deg, #f97316, #dc2626); }
+  .type-pdf { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+  .type-excel { background: linear-gradient(145deg, #10b981, #047857); }
+  .type-markdown, .type-text { background: linear-gradient(145deg, #6366f1, #4f46e5); }
+  .type-image { background: linear-gradient(145deg, #ec4899, #be185d); }
+  .type-file, .type-code, .type-web, .type-archive { background: linear-gradient(145deg, #64748b, #475569); }
+
+  .file-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .file-name-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .file-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.12s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  /* Inline rename bar */
+  .rename-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .rename-input {
+    flex: 1;
+    min-width: 140px;
+    max-width: 280px;
+    padding: 3.5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--ring-primary);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  .ext-chip {
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+    font-weight: 600;
+  }
+
+  .file-meta {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .file-dir {
+    margin-top: 1px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Collapse bar */
+  .collapse-bar {
+    width: 100%;
+    padding: 8px 14px;
+    border: none;
+    border-top: 1px solid var(--border-secondary);
+    background: var(--bg-primary);
+    color: var(--text-info);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.14s ease;
+  }
+
+  .collapse-bar:hover {
+    background: var(--bg-secondary);
+  }
+
+  /* Buttons */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-primary);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--bg-tertiary);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    padding: 6px 13px;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-primary.copied,
+  .btn.copied {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+    padding: 5px 8px;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .sub-actions {
+    margin-top: 8px;
+    padding-left: 51px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sub-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3.5px 8.5px;
+    border-radius: 6px;
+    border: 1px solid var(--border-primary);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .sub-btn:hover:not(:disabled) {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .sub-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--bg-info);
+  }
+
+  .sub-btn.copied {
+    background: var(--bg-success);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: var(--text-success);
+  }
+
+  .sub-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Rich Preview Drawer */
+  .preview-box {
+    margin-top: 10px;
+    margin-left: 51px;
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    overflow: hidden;
+  }
+
+  .preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-bottom: 1px solid var(--border-secondary);
+    background: var(--bg-tertiary);
+    flex-wrap: wrap;
+  }
+
+  .preview-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--bg-primary);
+    border-color: var(--border-primary);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .preview-body {
+    padding: 12px;
+    max-height: 380px;
+    overflow-y: auto;
+  }
+
+  .preview-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-primary);
+    user-select: text;
+  }
+
+  /* Visual Page Images (PDF / HD Office / Images) */
+  .pages-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .page-card {
+    width: 100%;
+    max-width: 540px;
+    background: #ffffff;
+    border-radius: 6px;
+    border: 1px solid var(--border-primary);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  .page-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .page-label {
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    background: var(--bg-primary);
+    border-top: 1px solid var(--border-secondary);
+    text-align: right;
+  }
+
+  /* Instant PPTX Slide Canvas */
+  .slides-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .slide-frame {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    aspect-ratio: 16 / 9;
+    background: #ffffff;
+    color: #18181b;
+    border-radius: 7px;
+    border: 1px solid var(--border-primary);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  .slide-el {
+    position: absolute;
+    overflow: hidden;
+    padding: 2px 4px;
+  }
+
+  .slide-el img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .slide-num {
+    position: absolute;
+    right: 7px;
+    bottom: 5px;
+    font-size: 10px;
+    color: #71717a;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* Instant DOCX A4 Paper Sheet */
+  .doc-sheet {
+    max-width: 560px;
+    margin: 0 auto;
+    background: #ffffff;
+    color: #18181b;
+    padding: 20px 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border-primary);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .doc-sheet h1 { font-size: 17px; margin: 10px 0 6px; color: #111827; }
+  .doc-sheet h2 { font-size: 15px; margin: 9px 0 5px; color: #1f2937; }
+  .doc-sheet h3, .doc-sheet h4 { font-size: 13.5px; margin: 8px 0 4px; color: #374151; }
+  .doc-sheet p { margin: 5px 0; }
+  .doc-sheet .doc-li { margin: 3px 0 3px 16px; }
+  .doc-sheet img { max-width: 100%; height: auto; margin: 6px 0; border-radius: 4px; }
+
+  .preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 11.5px;
+  }
+
+  .preview-table td, .preview-table th {
+    border: 1px solid #d4d4d8;
+    padding: 4px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .preview-table tr:first-child td {
+    background: #f4f4f5;
+    font-weight: 600;
+  }
+
+  .sheet-wrap {
+    overflow-x: auto;
+    background: #ffffff;
+    color: #18181b;
+    border-radius: 6px;
+    border: 1px solid var(--border-primary);
+  }
+
+  /* Footer & batch bar */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-secondary);
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+    flex-wrap: wrap;
+  }
+
+  .footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .batch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg-info);
+    border-top: 1px solid var(--border-primary);
+    position: sticky;
+    bottom: 0;
+    flex-wrap: wrap;
+  }
+
+  .batch-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-info);
+  }
+
+  /* Empty & Loading */
+  .empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+
+  .empty-state h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 10px 0 5px;
+  }
+
+  .empty-state p {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%) translateY(16px);
+    background: #18181b;
+    color: #ffffff;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 99;
+    max-width: 92%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.error {
+    background: #dc2626;
+  }
+
+  @media (max-width: 520px) {
+    .file-row { flex-wrap: wrap; }
+    .actions {
+      width: 100%;
+      justify-content: flex-start;
+      padding-left: 51px;
+      margin-top: 4px;
+    }
+    .sub-actions, .preview-box {
+      padding-left: 0;
+      margin-left: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="shell">
+    <div id="header-region"></div>
+    <div id="toolbar-region"></div>
+    <div id="list-region">
+      <div class="empty-state"><p>Connecting Doc Clip…</p></div>
+    </div>
+    <div id="bottom-region"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/*__MCP_EXT_APPS_BUNDLE__*/
+
+const APP_VERSION = "/*__APP_VERSION__*/";
+const app = new App({ name: "Doc Clip", version: APP_VERSION }, {});
+
+const COLLAPSE_THRESHOLD = 3;
+
+const I18N = {
+  zh: {
+    dockTitle: "Doc Clip · 文档交付箱",
+    backToCard: "← 返回卡片",
+    cardTitleSingle: "文档已生成 · 可直接复制",
+    cardTitleMulti: (n) => `已生成 ${n} 个文档`,
+    autoCopiedPill: (sc) => `已自动复制到剪贴板 · 可直接 ${sc}`,
+    dockCount: (n) => `共 ${n} 个文档`,
+    cardSub: "支持版式预览、重命名、打包 ZIP 与文件一键复制",
+    autoCopyToggle: "生成后自动复制",
+    autoCopyTip: "开启后，每次 AI 生成完 Word/PPT/PDF 会自动将文件写入系统剪贴板",
+    searchPlaceholder: "搜索文件名、标题或路径…",
+    refresh: "刷新",
+    clearMissing: "清理失效",
+    filterAll: "全部",
+    loading: "正在加载文档…",
+    emptyTitle: "还没有记录到生成的文档",
+    emptyDesc: (sc) => `以后只要让 AI 生成 Word (.docx)、PPT (.pptx)、PDF 或 Excel 文件，这里就会自动收录，支持一键复制文件并直接 ${sc} 粘贴到微信、飞书或桌面。`,
+    copyFile: "复制文件",
+    copyFileTip: (sc) => `复制文件本身到剪贴板，可直接 ${sc} 粘贴`,
+    copiedShortcut: (sc) => `已复制 · ${sc}`,
+    copyText: "复制文字",
+    copiedChars: (n) => `已复制 ${n} 字`,
+    preview: "预览",
+    hidePreview: "收起预览",
+    tabVisual: "版式预览",
+    tabText: "纯文本",
+    hdRender: "高清页图 (Office)",
+    hdRendering: "正在调用 Office 渲染高清页图…",
+    open: "打开",
+    reveal: "定位",
+    path: "路径",
+    copiedPath: "已复制路径",
+    rename: "重命名",
+    save: "保存",
+    cancel: "取消",
+    missingFile: "文件已移动或删除",
+    expandMore: (n) => `展开其余 ${n} 个文件 ▾`,
+    collapseList: "收起折叠列表 ▴",
+    footerHint: (sc) => `复制文件后，可在微信 / 飞书 / 邮件 / 桌面直接 <strong>${sc}</strong> 粘贴`,
+    copyAll: (n) => `复制全部 (${n})`,
+    zipCopy: "打包 ZIP 并复制",
+    zipCopied: (sc) => `ZIP 已复制 · ${sc}`,
+    historyDock: (n) => `历史交付箱${n ? ` (${n})` : ""}`,
+    selectedCount: (n) => `当前已选 ${n} 个文件`,
+    copySelected: (n) => `复制选中的 ${n} 个`,
+    removeHistory: "移出记录",
+    pageOf: (i, t) => `第 ${i} / ${t} 页`,
+    slideOf: (i, t) => `幻灯片 ${i} / ${t}`,
+    budgetNotice: "为保证响应速度，其余页面或大图已省略",
+    textSummary: (n, tr) => `共 ${n} 字${tr ? "（展示前 15,000 字）" : ""}`,
+    loadingPreview: "正在生成预览…",
+    noTextErr: "未提取到可复制的正文文本（可能是纯图片或扫描件）",
+    errExists: "同目录下已存在同名文件",
+    errNotFound: "文件不存在，可能已被移动或删除",
+    errInvalidName: "文件名包含非法字符或系统保留名称",
+    errTooLarge: "文件体积超出安全预览/提取上限",
+    toastCopiedSingle: (sc) => `文件已复制，可直接 ${sc} 粘贴到微信 / 飞书 / 桌面`,
+    toastCopiedMulti: (n, sc) => `已复制 ${n} 个文件，可直接 ${sc} 粘贴`,
+    toastZipCopied: (name, size, sc) => `已打包为 ${name} (${size}) 并复制，可直接 ${sc} 粘贴`,
+    toastRenamed: (name) => `已重命名为 ${name}`,
+    toastTextCopied: (n) => `已提取并复制正文（${n} 字）`,
+    toastPathCopied: "完整文件路径已复制到剪贴板",
+    toastOpening: "正在使用系统默认程序打开…",
+    toastAutoOn: "已开启：生成文档后将自动复制到剪贴板",
+    toastAutoOff: "已关闭自动复制，改为手动点击复制",
+    toastCleared: (n) => (n ? `已清理 ${n} 条失效记录` : "没有失效记录"),
+    toastRemoved: (n) => `已从历史记录移除 ${n} 项（未删除本地文件）`,
+    statsPara: (n) => `${n} 段落`,
+    statsTable: (n) => `${n} 表格`,
+    statsSlide: (n) => `${n} 页幻灯片`,
+    statsPage: (n) => `${n} 页`,
+    statsSheet: (n) => `${n} 工作表`,
+    statsLine: (n) => `${n} 行`,
+  },
+  en: {
+    dockTitle: "Doc Clip · Deliverable Dock",
+    backToCard: "← Back to Card",
+    cardTitleSingle: "Document Ready to Copy",
+    cardTitleMulti: (n) => `${n} Documents Generated`,
+    autoCopiedPill: (sc) => `Auto-copied to clipboard · Press ${sc}`,
+    dockCount: (n) => `${n} document${n === 1 ? "" : "s"}`,
+    cardSub: "Visual preview, inline rename, ZIP bundle & native file copy",
+    autoCopyToggle: "Auto-copy",
+    autoCopyTip: "Automatically place newly generated Word/PPT/PDF files onto your OS clipboard",
+    searchPlaceholder: "Search file name, title, or path…",
+    refresh: "Refresh",
+    clearMissing: "Prune Missing",
+    filterAll: "All",
+    loading: "Loading documents…",
+    emptyTitle: "No generated documents recorded yet",
+    emptyDesc: (sc) => `Whenever AI generates Word (.docx), PowerPoint (.pptx), PDF, or Excel files, they appear here for one-click copying and instant ${sc} pasting into Slack, WeChat, email, or Desktop.`,
+    copyFile: "Copy File",
+    copyFileTip: (sc) => `Copy native file object to clipboard (${sc} anywhere)`,
+    copiedShortcut: (sc) => `Copied · ${sc}`,
+    copyText: "Copy Text",
+    copiedChars: (n) => `Copied ${n} chars`,
+    preview: "Preview",
+    hidePreview: "Hide Preview",
+    tabVisual: "Visual Layout",
+    tabText: "Plain Text",
+    hdRender: "HD Pages (Office)",
+    hdRendering: "Rendering pixel-accurate pages via Office…",
+    open: "Open",
+    reveal: "Reveal",
+    path: "Path",
+    copiedPath: "Path Copied",
+    rename: "Rename",
+    save: "Save",
+    cancel: "Cancel",
+    missingFile: "Moved or deleted",
+    expandMore: (n) => `Show ${n} more file${n === 1 ? "" : "s"} ▾`,
+    collapseList: "Collapse list ▴",
+    footerHint: (sc) => `Press <strong>${sc}</strong> in Slack / WeChat / Email / Desktop to paste file(s)`,
+    copyAll: (n) => `Copy All (${n})`,
+    zipCopy: "ZIP & Copy",
+    zipCopied: (sc) => `ZIP Copied · ${sc}`,
+    historyDock: (n) => `Doc Dock${n ? ` (${n})` : ""}`,
+    selectedCount: (n) => `${n} selected`,
+    copySelected: (n) => `Copy ${n} File${n === 1 ? "" : "s"}`,
+    removeHistory: "Remove",
+    pageOf: (i, t) => `Page ${i} of ${t}`,
+    slideOf: (i, t) => `Slide ${i} of ${t}`,
+    budgetNotice: "Remaining pages/images omitted to stay within preview size budget",
+    textSummary: (n, tr) => `${n} chars${tr ? " (showing first 15,000)" : ""}`,
+    loadingPreview: "Loading preview…",
+    noTextErr: "No extractable text found (file may be scanned images only).",
+    errExists: "A file with that name already exists in this folder.",
+    errNotFound: "File not found (moved or deleted).",
+    errInvalidName: "File name contains invalid characters or a reserved device name.",
+    errTooLarge: "File size exceeds safe preview/extraction limit.",
+    toastCopiedSingle: (sc) => `File copied! Press ${sc} to paste anywhere.`,
+    toastCopiedMulti: (n, sc) => `Copied ${n} files! Press ${sc} to paste.`,
+    toastZipCopied: (name, size, sc) => `Bundled ${name} (${size}) & copied! Press ${sc} to paste.`,
+    toastRenamed: (name) => `Renamed to ${name}`,
+    toastTextCopied: (n) => `Copied extracted text (${n} chars)`,
+    toastPathCopied: "File path copied to clipboard",
+    toastOpening: "Opening with default application…",
+    toastAutoOn: "Auto-copy enabled for newly generated documents",
+    toastAutoOff: "Auto-copy disabled (manual click to copy)",
+    toastCleared: (n) => (n ? `Pruned ${n} missing entry(s)` : "No missing entries found"),
+    toastRemoved: (n) => `Removed ${n} item(s) from history (files kept on disk)`,
+    statsPara: (n) => `${n} para${n === 1 ? "" : "s"}`,
+    statsTable: (n) => `${n} table${n === 1 ? "" : "s"}`,
+    statsSlide: (n) => `${n} slide${n === 1 ? "" : "s"}`,
+    statsPage: (n) => `${n} page${n === 1 ? "" : "s"}`,
+    statsSheet: (n) => `${n} sheet${n === 1 ? "" : "s"}`,
+    statsLine: (n) => `${n} line${n === 1 ? "" : "s"}`,
+  },
+};
+
+function detectBrowserLang(rawLocale) {
+  const s = String(rawLocale || navigator.language || "zh").toLowerCase();
+  return s.startsWith("zh") ? "zh" : "en";
+}
+
+const state = {
+  mode: "card", // "card" | "dock"
+  savedCardSnapshot: null,
+  lang: detectBrowserLang(""),
+  hostLocale: "",
+  localeOverride: "",
+  title: "",
+  files: [],
+  autoCopy: false,
+  autoCopied: false,
+  copiedPaths: [],
+  platform: "Windows",
+  filterKind: "all",
+  query: "",
+  selected: new Set(),
+  expandedAll: false,
+  renamingPath: null,
+  renameDraft: "",
+  previews: {},
+  historyCount: 0,
+  loading: true,
+};
+
+let dockReqSeq = 0;
+let searchDebounceTimer = null;
+
+function t() {
+  return I18N[state.lang] || I18N.zh;
+}
+
+function syncLang() {
+  if (state.localeOverride === "zh" || state.localeOverride === "en") {
+    state.lang = state.localeOverride;
+  } else {
+    state.lang = detectBrowserLang(state.hostLocale);
+  }
+  document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+}
+
+function localizeError(rawMsg) {
+  const msg = String(rawMsg || "Operation failed");
+  const L = t();
+  if (msg === "NO_EXTRACTABLE_TEXT") return L.noTextErr;
+  if (state.lang === "zh") {
+    if (/already exists/i.test(msg)) return L.errExists;
+    if (/File not found/i.test(msg)) return L.errNotFound;
+    if (/invalid characters|reserved system device|Invalid file name|empty/i.test(msg)) return L.errInvalidName;
+    if (/exceeds .* limit/i.test(msg)) return L.errTooLarge;
+  }
+  return msg;
+}
+
+function formatStats(f) {
+  if (!f.exists) return t().missingFile;
+  const st = f.stats || {};
+  const parts = [];
+  if (typeof st.paragraphs === "number") parts.push(t().statsPara(st.paragraphs));
+  if (typeof st.tables === "number" && st.tables > 0) parts.push(t().statsTable(st.tables));
+  if (typeof st.slides === "number") parts.push(t().statsSlide(st.slides));
+  if (typeof st.pages === "number") parts.push(t().statsPage(st.pages));
+  if (typeof st.sheets === "number") parts.push(t().statsSheet(st.sheets));
+  if (typeof st.lines === "number") parts.push(t().statsLine(st.lines));
+  return parts.join(" · ");
+}
+
+function visibleSelectedPaths() {
+  const visibleExisting = new Set(state.files.filter((f) => f.exists).map((f) => f.path));
+  return Array.from(state.selected).filter((p) => visibleExisting.has(p));
+}
+
+let toastTimer = null;
+function showToast(msg, isError = false) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "toast show" + (isError ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.className = "toast";
+  }, 2600);
+}
+
+function pasteShortcut() {
+  return state.platform === "Darwin" ? "Cmd+V" : "Ctrl+V";
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const ICONS = {
+  clip: `<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  zip: `<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>`,
+  check: `<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  text: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  eye: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  edit: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  spark: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  open: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+  folder: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  link: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  search: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  refresh: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
+  history: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  trash: `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+  brand: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>`,
+};
+
+async function callTool(name, args = {}) {
+  const res = await app.callServerTool({ name, arguments: args });
+  const sc = res?.structuredContent || {};
+  if (res?.isError || sc.ok === false) {
+    const code = sc.error || res?.content?.[0]?.text || "Operation failed";
+    throw new Error(localizeError(code));
+  }
+  return sc;
+}
+
+function flashButton(btn, labelHtml, ms = 2100) {
+  if (!btn || !btn.isConnected) return;
+  const orig = btn.innerHTML;
+  btn.classList.add("copied");
+  btn.innerHTML = labelHtml;
+  setTimeout(() => {
+    if (btn.isConnected) {
+      btn.classList.remove("copied");
+      btn.innerHTML = orig;
+    }
+  }, ms);
+}
+
+/* Snapshot & restore focus + scroll offsets across DOM updates */
+function captureViewState() {
+  const active = document.activeElement;
+  let focusInfo = null;
+  if (active && active.id) {
+    focusInfo = {
+      id: active.id,
+      start: typeof active.selectionStart === "number" ? active.selectionStart : null,
+      end: typeof active.selectionEnd === "number" ? active.selectionEnd : null,
+    };
+  }
+  const fileList = document.querySelector(".file-list");
+  const listScroll = fileList ? fileList.scrollTop : 0;
+  const previewScrolls = {};
+  document.querySelectorAll(".preview-body[data-preview-path]").forEach((el) => {
+    previewScrolls[el.dataset.previewPath] = el.scrollTop;
+  });
+  return { focusInfo, listScroll, previewScrolls };
+}
+
+function restoreViewState(snap) {
+  if (!snap) return;
+  const fileList = document.querySelector(".file-list");
+  if (fileList && snap.listScroll) {
+    fileList.scrollTop = snap.listScroll;
+  }
+  document.querySelectorAll(".preview-body[data-preview-path]").forEach((el) => {
+    const st = snap.previewScrolls[el.dataset.previewPath];
+    if (st) el.scrollTop = st;
+  });
+  if (snap.focusInfo) {
+    const target = document.getElementById(snap.focusInfo.id);
+    if (target && document.activeElement !== target) {
+      target.focus({ preventScroll: true });
+      if (snap.focusInfo.start !== null && typeof target.setSelectionRange === "function") {
+        try {
+          target.setSelectionRange(snap.focusInfo.start, snap.focusInfo.end);
+        } catch (_) {}
+      }
+    }
+  }
+}
+
+async function handleCopyFiles(paths, btn) {
+  try {
+    const res = await callTool("app_copy_files", { paths });
+    const count = res.copiedCount || paths.length;
+    const sc = pasteShortcut();
+    flashButton(btn, `${ICONS.check}<span>${t().copiedShortcut(sc)}</span>`);
+    showToast(count > 1 ? t().toastCopiedMulti(count, sc) : t().toastCopiedSingle(sc));
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function handleZipAndCopy(paths, btn) {
+  if (!paths.length) return;
+  try {
+    const res = await callTool("app_zip_and_copy", { paths });
+    const sc = pasteShortcut();
+    flashButton(btn, `${ICONS.check}<span>${t().zipCopied(sc)}</span>`);
+    showToast(t().toastZipCopied(res.zipName, res.zipSizeHuman, sc));
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function handleCopyText(path, btn) {
+  try {
+    const res = await callTool("app_copy_text", { path });
+    flashButton(btn, `${ICONS.check}<span>${t().copiedChars(res.charCount)}</span>`);
+    showToast(t().toastTextCopied(res.charCount));
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function handleCopyPath(path, btn) {
+  try {
+    await callTool("app_copy_path", { path });
+    flashButton(btn, `${ICONS.check}<span>${t().copiedPath}</span>`);
+    showToast(t().toastPathCopied);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function handleOpenFile(path) {
+  try {
+    await callTool("app_open_file", { path });
+    showToast(t().toastOpening);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function handleRevealFile(path) {
+  try {
+    await callTool("app_reveal_file", { path });
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function handleToggleAutoCopy(enabled) {
+  try {
+    const res = await callTool("app_set_auto_copy", { enabled });
+    state.autoCopy = !!res.autoCopy;
+    showToast(state.autoCopy ? t().toastAutoOn : t().toastAutoOff);
+    render({ preserveToolbar: true });
+  } catch (err) {
+    showToast(err.message, true);
+    render({ preserveToolbar: true });
+  }
+}
+
+async function handleToggleLang() {
+  const next = state.lang === "zh" ? "en" : "zh";
+  state.localeOverride = next;
+  syncLang();
+  render({ preserveToolbar: false });
+  try {
+    await callTool("app_set_locale_override", { locale: next });
+  } catch (_) {}
+}
+
+function startRename(file) {
+  state.renamingPath = file.path;
+  state.renameDraft = file.stem || file.name.replace(/\.[^.]+$/, "");
+  render({ preserveToolbar: true });
+  const inp = document.getElementById("active-rename-input");
+  if (inp) {
+    inp.focus();
+    inp.select();
+  }
+}
+
+async function commitRename(file) {
+  const draft = (state.renameDraft || "").trim();
+  if (!draft || draft === file.stem || draft === file.name) {
+    state.renamingPath = null;
+    render({ preserveToolbar: true });
+    return;
+  }
+  try {
+    const res = await callTool("app_rename_file", {
+      path: file.path,
+      new_name: draft,
+    });
+    const oldP = res.oldPath;
+    const newF = res.file;
+    state.files = state.files.map((item) => (item.path === oldP ? newF : item));
+    if (state.savedCardSnapshot) {
+      state.savedCardSnapshot.files = state.savedCardSnapshot.files.map((item) =>
+        item.path === oldP ? newF : item
+      );
+    }
+    if (state.selected.has(oldP)) {
+      state.selected.delete(oldP);
+      state.selected.add(newF.path);
+    }
+    if (state.previews[oldP]) {
+      state.previews[newF.path] = state.previews[oldP];
+      delete state.previews[oldP];
+    }
+    state.renamingPath = null;
+    showToast(t().toastRenamed(newF.name));
+    render({ preserveToolbar: true });
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function ensurePreviewLoaded(file, tab, hd = false) {
+  const path = file.path;
+  if (!state.previews[path]) {
+    state.previews[path] = {
+      open: true,
+      tab,
+      loading: false,
+      visual: null,
+      textData: null,
+      activeSheet: 0,
+      error: "",
+    };
+  }
+  const pv = state.previews[path];
+  pv.open = true;
+  pv.tab = tab;
+  pv.error = "";
+
+  if (tab === "visual") {
+    if (pv.visual && (!hd || pv.visual.isHd)) {
+      render({ preserveToolbar: true });
+      return;
+    }
+    pv.loading = true;
+    pv.loadingMsg = hd ? t().hdRendering : t().loadingPreview;
+    render({ preserveToolbar: true });
+    try {
+      const res = await callTool("app_get_visual_preview", { path, hd, max_pages: 6 });
+      pv.visual = res;
+      pv.loading = false;
+    } catch (err) {
+      pv.loading = false;
+      pv.error = err.message;
+    }
+    render({ preserveToolbar: true });
+    return;
+  }
+
+  if (pv.textData) {
+    render({ preserveToolbar: true });
+    return;
+  }
+  pv.loading = true;
+  pv.loadingMsg = t().loadingPreview;
+  render({ preserveToolbar: true });
+  try {
+    const res = await callTool("app_get_preview_text", { path });
+    pv.textData = res;
+    pv.loading = false;
+  } catch (err) {
+    pv.loading = false;
+    pv.error = err.message;
+  }
+  render({ preserveToolbar: true });
+}
+
+async function handleTogglePreview(file) {
+  const pv = state.previews[file.path];
+  if (pv && pv.open) {
+    pv.open = false;
+    render({ preserveToolbar: true });
+    return;
+  }
+  const defaultTab = file.canVisualPreview ? "visual" : "text";
+  await ensurePreviewLoaded(file, defaultTab, false);
+}
+
+async function loadDockHistory({ preserveToolbar = false } = {}) {
+  const seq = ++dockReqSeq;
+  state.loading = true;
+  render({ preserveToolbar });
+  try {
+    const res = await callTool("app_list_history", {
+      kind: state.filterKind,
+      query: state.query,
+      limit: 80,
+    });
+    if (seq !== dockReqSeq) return; // Discard stale out-of-order response
+    state.files = res.files || [];
+    state.autoCopy = !!res.autoCopy;
+    if (res.localeOverride !== undefined) {
+      state.localeOverride = res.localeOverride || "";
+      syncLang();
+    }
+    if (res.platform) state.platform = res.platform;
+    state.loading = false;
+    render({ preserveToolbar });
+  } catch (err) {
+    if (seq !== dockReqSeq) return;
+    state.loading = false;
+    showToast(err.message, true);
+    render({ preserveToolbar });
+  }
+}
+
+async function handleClearMissing() {
+  try {
+    const res = await callTool("app_clear_missing", {});
+    showToast(t().toastCleared(res.removed));
+    await loadDockHistory({ preserveToolbar: true });
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function handleRemoveSelected() {
+  const paths = visibleSelectedPaths();
+  if (!paths.length) return;
+  try {
+    await callTool("app_remove_history", { paths });
+    paths.forEach((p) => state.selected.delete(p));
+    showToast(t().toastRemoved(paths.length));
+    await loadDockHistory({ preserveToolbar: true });
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+function renderTableHtml(rows) {
+  if (!Array.isArray(rows) || !rows.length) return "";
+  return `
+    <table class="preview-table">
+      <tbody>
+        ${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderVisualBody(file, pv, idx) {
+  const vis = pv.visual;
+  if (!vis) return "";
+  const budgetNote = vis.budgetTruncated
+    ? `<div style="margin-top:8px;font-size:11px;color:var(--text-tertiary);text-align:center;">${esc(t().budgetNotice)}</div>`
+    : "";
+
+  if (vis.kind === "pages") {
+    const total = vis.totalPages || vis.pages.length;
+    return `
+      <div class="pages-grid">
+        ${vis.pages.map((p) => `
+          <div class="page-card">
+            <img src="${esc(p.dataUrl)}" alt="Page ${p.page}" loading="lazy" />
+            <div class="page-label">${esc(t().pageOf(p.page, total))}</div>
+          </div>
+        `).join("")}
+      </div>
+      ${budgetNote}
+    `;
+  }
+
+  if (vis.kind === "slides") {
+    const total = vis.totalSlides || vis.slides.length;
+    const ar = vis.aspectRatio || 1.7778;
+    return `
+      <div class="slides-grid">
+        ${vis.slides.map((s) => `
+          <div class="slide-frame" style="aspect-ratio:${ar};">
+            ${(s.elements || []).map((el) => {
+              const box = `left:${el.left}%;top:${el.top}%;width:${Math.max(el.width, 8)}%;height:${Math.max(el.height, 6)}%;`;
+              if (el.type === "image") {
+                return `<div class="slide-el" style="${box}"><img src="${esc(el.dataUrl)}" alt="" /></div>`;
+              }
+              if (el.type === "table") {
+                return `<div class="slide-el" style="${box}">${renderTableHtml(el.rows)}</div>`;
+              }
+              const parasHtml = (el.paragraphs || []).map((p) => {
+                const px = Math.max(9, Math.min(22, Math.round((p.sizePt || 13) * 0.68)));
+                const fw = p.bold ? 700 : 400;
+                return `<div style="font-size:${px}px;font-weight:${fw};line-height:1.3;margin-bottom:3px;">${esc(p.text)}</div>`;
+              }).join("");
+              return `<div class="slide-el" style="${box}">${parasHtml}</div>`;
+            }).join("")}
+            <div class="slide-num">${esc(t().slideOf(s.slide, total))}</div>
+          </div>
+        `).join("")}
+      </div>
+      ${budgetNote}
+    `;
+  }
+
+  if (vis.kind === "doc_blocks") {
+    const blocks = vis.blocks || [];
+    if (!blocks.length) {
+      return `<div class="preview-text">${esc(t().noTextErr)}</div>`;
+    }
+    const html = blocks.map((b) => {
+      if (b.type === "heading") {
+        const lv = Math.min(4, Math.max(1, b.level || 2));
+        return `<h${lv}>${esc(b.text)}</h${lv}>`;
+      }
+      if (b.type === "list") {
+        return `<div class="doc-li">• ${esc(b.text)}</div>`;
+      }
+      if (b.type === "table") {
+        return renderTableHtml(b.rows);
+      }
+      if (b.type === "image") {
+        return `<img src="${esc(b.dataUrl)}" alt="" />`;
+      }
+      return `<p>${esc(b.text)}</p>`;
+    }).join("");
+    return `<div class="doc-sheet">${html}</div>${budgetNote}`;
+  }
+
+  if (vis.kind === "sheets") {
+    const sheets = vis.sheets || [];
+    if (!sheets.length) return "";
+    const active = Math.min(pv.activeSheet || 0, sheets.length - 1);
+    const cur = sheets[active];
+    return `
+      <div>
+        ${sheets.length > 1 ? `
+          <div class="filter-pills" style="margin-bottom:8px;">
+            ${sheets.map((sh, sIdx) => `
+              <button class="pill-btn ${sIdx === active ? "active" : ""}" data-action="sheet-tab" data-idx="${idx}" data-sheet="${sIdx}">${esc(sh.name)}</button>
+            `).join("")}
+          </div>
+        ` : ""}
+        <div class="sheet-wrap">
+          ${renderTableHtml(cur.rows)}
+        </div>
+      </div>
+    `;
+  }
+
+  return "";
+}
+
+function renderPreviewDrawer(f, idx) {
+  const pv = state.previews[f.path];
+  if (!pv || !pv.open) return "";
+
+  const canVis = !!f.canVisualPreview;
+  const canTxt = !!f.canCopyText;
+  const canUpgradeHd = pv.tab === "visual" && pv.visual && pv.visual.canRenderHd && !pv.visual.isHd;
+
+  let bodyHtml = "";
+  if (pv.loading) {
+    bodyHtml = `<div style="padding:18px;text-align:center;color:var(--text-secondary);font-size:12px;">${esc(pv.loadingMsg || t().loadingPreview)}</div>`;
+  } else if (pv.error) {
+    bodyHtml = `<div style="color:var(--text-danger);font-size:12px;">${esc(pv.error)}</div>`;
+  } else if (pv.tab === "visual") {
+    bodyHtml = renderVisualBody(f, pv, idx);
+  } else if (pv.textData) {
+    bodyHtml = `<div class="preview-text">${esc(pv.textData.text || "")}</div>`;
+  }
+
+  const rightSummary =
+    pv.tab === "text" && pv.textData
+      ? `<span style="font-size:11px;color:var(--text-tertiary);">${esc(t().textSummary(pv.textData.totalChars, pv.textData.truncated))}</span>`
+      : "";
+
+  return `
+    <div class="preview-box">
+      <div class="preview-head">
+        <div class="preview-tabs">
+          ${canVis ? `<button class="tab-btn ${pv.tab === "visual" ? "active" : ""}" data-action="preview-tab" data-tab="visual" data-idx="${idx}">${esc(t().tabVisual)}</button>` : ""}
+          ${canTxt ? `<button class="tab-btn ${pv.tab === "text" ? "active" : ""}" data-action="preview-tab" data-tab="text" data-idx="${idx}">${esc(t().tabText)}</button>` : ""}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${rightSummary}
+          ${canUpgradeHd ? `<button class="sub-btn" data-action="preview-hd" data-idx="${idx}">${ICONS.spark}<span>${esc(t().hdRender)}</span></button>` : ""}
+          <button class="btn-ghost" data-action="preview" data-idx="${idx}" aria-label="Close preview" style="font-size:11px;padding:2px 6px;">✕</button>
+        </div>
+      </div>
+      <div class="preview-body" data-preview-path="${esc(f.path)}">${bodyHtml}</div>
+    </div>
+  `;
+}
+
+function renderFileRow(f, idx) {
+  const missing = !f.exists;
+  const checked = state.selected.has(f.path);
+  const statsStr = formatStats(f);
+  const metaParts = [f.sizeHuman];
+  if (statsStr) metaParts.push(statsStr);
+  if (f.modifiedAt) metaParts.push(f.modifiedAt);
+  const pv = state.previews[f.path];
+  const isRenaming = state.renamingPath === f.path;
+  const sc = pasteShortcut();
+
+  const nameAreaHtml = isRenaming ? `
+    <div class="rename-row">
+      <input id="active-rename-input" class="rename-input" type="text" value="${esc(state.renameDraft)}" data-idx="${idx}" />
+      <span class="ext-chip">${esc(f.ext)}</span>
+      <button class="sub-btn" data-action="rename-save" data-idx="${idx}">${esc(t().save)}</button>
+      <button class="btn-ghost" data-action="rename-cancel" style="font-size:11.5px;padding:3px 7px;">${esc(t().cancel)}</button>
+    </div>
+  ` : `
+    <div class="file-name-row">
+      <div class="file-name" title="${esc(f.path)}">${esc(f.name)}</div>
+      ${!missing ? `<button class="icon-btn" data-action="rename-start" data-idx="${idx}" aria-label="${esc(t().rename)}" title="${esc(t().rename)}">${ICONS.edit}</button>` : ""}
+    </div>
+  `;
+
+  return `
+    <div class="file-item ${missing ? "missing" : ""}">
+      <div class="file-row">
+        ${state.mode === "dock" ? `<input type="checkbox" class="file-check" data-action="select" data-idx="${idx}" ${checked ? "checked" : ""} ${missing ? "disabled" : ""} />` : ""}
+        <div class="type-badge type-${esc(f.kind)}">${esc(f.badge)}</div>
+        <div class="file-info">
+          ${nameAreaHtml}
+          <div class="file-meta">
+            <span>${esc(metaParts.join(" · "))}</span>
+          </div>
+          <div class="file-dir" title="${esc(f.dir)}">${esc(f.dir)}</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" data-action="copy-file" data-idx="${idx}" ${missing ? "disabled" : ""} title="${esc(t().copyFileTip(sc))}">
+            ${ICONS.clip}<span>${esc(t().copyFile)}</span>
+          </button>
+        </div>
+      </div>
+      <div class="sub-actions">
+        ${(f.canVisualPreview || f.canCopyText) ? `
+          <button class="sub-btn ${pv && pv.open ? "active" : ""}" data-action="preview" data-idx="${idx}" ${missing ? "disabled" : ""}>
+            ${ICONS.eye}<span>${esc(pv && pv.open ? t().hidePreview : t().preview)}</span>
+          </button>
+        ` : ""}
+        ${f.canCopyText ? `
+          <button class="sub-btn" data-action="copy-text" data-idx="${idx}" ${missing ? "disabled" : ""}>
+            ${ICONS.text}<span>${esc(t().copyText)}</span>
+          </button>
+        ` : ""}
+        <button class="sub-btn" data-action="open" data-idx="${idx}" ${missing ? "disabled" : ""}>
+          ${ICONS.open}<span>${esc(t().open)}</span>
+        </button>
+        <button class="sub-btn" data-action="reveal" data-idx="${idx}" ${missing ? "disabled" : ""}>
+          ${ICONS.folder}<span>${esc(t().reveal)}</span>
+        </button>
+        <button class="sub-btn" data-action="copy-path" data-idx="${idx}">
+          ${ICONS.link}<span>${esc(t().path)}</span>
+        </button>
+      </div>
+      ${renderPreviewDrawer(f, idx)}
+    </div>
+  `;
+}
+
+function render({ preserveToolbar = false } = {}) {
+  const snap = captureViewState();
+  document.body.className = state.mode === "dock" ? "mode-dock" : "mode-card";
+
+  const headerRegion = document.getElementById("header-region");
+  const toolbarRegion = document.getElementById("toolbar-region");
+  const listRegion = document.getElementById("list-region");
+  const bottomRegion = document.getElementById("bottom-region");
+  if (!headerRegion || !toolbarRegion || !listRegion || !bottomRegion) return;
+
+  const L = t();
+  const sc = pasteShortcut();
+  const existingFiles = state.files.filter((f) => f.exists);
+  const headerTitle =
+    state.mode === "dock"
+      ? L.dockTitle
+      : state.title || (state.files.length > 1 ? L.cardTitleMulti(state.files.length) : L.cardTitleSingle);
+
+  headerRegion.innerHTML = `
+    <div class="header">
+      <div class="header-left">
+        ${state.mode === "dock" && state.savedCardSnapshot ? `<button class="btn" data-action="return-card" style="padding:4px 9px;font-size:11.5px;">${esc(L.backToCard)}</button>` : ""}
+        <div class="brand-icon">${ICONS.brand}</div>
+        <div class="title-wrap">
+          <div class="title">${esc(headerTitle)}</div>
+          <div class="subtitle">
+            ${state.autoCopied && state.mode === "card" ? `<span class="status-pill">${ICONS.check} ${esc(L.autoCopiedPill(sc))}</span>` : `<span>${esc(state.mode === "dock" ? L.dockCount(state.files.length) : L.cardSub)}</span>`}
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <label class="toggle-wrap" title="${esc(L.autoCopyTip)}">
+          <input id="auto-copy-toggle" type="checkbox" ${state.autoCopy ? "checked" : ""} />
+          <span class="switch"></span>
+          <span>${esc(L.autoCopyToggle)}</span>
+        </label>
+        <button class="lang-btn" data-action="toggle-lang" title="Switch Language / 切换语言">${state.lang === "zh" ? "EN" : "中文"}</button>
+      </div>
+    </div>
+  `;
+
+  if (state.mode === "dock") {
+    const filterTypes = [
+      { id: "all", label: L.filterAll },
+      { id: "word", label: "Word" },
+      { id: "ppt", label: "PPT" },
+      { id: "pdf", label: "PDF" },
+      { id: "excel", label: "Excel" },
+    ];
+    const hasExistingSearch = !!toolbarRegion.querySelector("#search-input");
+    if (!preserveToolbar || !hasExistingSearch) {
+      toolbarRegion.innerHTML = `
+        <div class="dock-toolbar">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              ${ICONS.search}
+              <input id="search-input" class="search-input" type="text" placeholder="${esc(L.searchPlaceholder)}" value="${esc(state.query)}" />
+            </div>
+            <button class="btn" data-action="refresh-dock">${ICONS.refresh}<span>${esc(L.refresh)}</span></button>
+            <button class="btn" data-action="clear-missing">${ICONS.trash}<span>${esc(L.clearMissing)}</span></button>
+          </div>
+          <div class="filter-pills" id="filter-pills-row">
+            ${filterTypes.map((ft) => `
+              <button class="pill-btn ${state.filterKind === ft.id ? "active" : ""}" data-action="filter" data-kind="${ft.id}">${esc(ft.label)}</button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    } else {
+      // Update only active filter pill classes without touching #search-input DOM node!
+      toolbarRegion.querySelectorAll("[data-action='filter']").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.kind === state.filterKind);
+      });
+    }
+  } else {
+    toolbarRegion.innerHTML = "";
+  }
+
+  const shouldCollapse =
+    state.mode === "card" && state.files.length > COLLAPSE_THRESHOLD && !state.expandedAll;
+  const visibleCount = shouldCollapse ? COLLAPSE_THRESHOLD : state.files.length;
+  const hiddenCount = state.files.length - visibleCount;
+
+  if (state.loading) {
+    listRegion.innerHTML = `<div class="empty-state"><p>${esc(L.loading)}</p></div>`;
+  } else if (state.files.length === 0) {
+    listRegion.innerHTML = `
+      <div class="empty-state">
+        <div class="brand-icon" style="margin:0 auto;width:38px;height:38px;border-radius:11px;">${ICONS.brand}</div>
+        <h3>${esc(L.emptyTitle)}</h3>
+        <p>${esc(L.emptyDesc(sc))}</p>
+      </div>
+    `;
+  } else {
+    const rowsHtml = state.files
+      .slice(0, visibleCount)
+      .map((f, i) => renderFileRow(f, i))
+      .join("");
+    const collapseBtnHtml =
+      state.mode === "card" && state.files.length > COLLAPSE_THRESHOLD
+        ? `<button class="collapse-bar" data-action="toggle-collapse">${esc(shouldCollapse ? L.expandMore(hiddenCount) : L.collapseList)}</button>`
+        : "";
+    listRegion.innerHTML = `<div class="file-list">${rowsHtml}</div>${collapseBtnHtml}`;
+  }
+
+  const visSel = visibleSelectedPaths();
+  if (state.mode === "dock" && visSel.length > 0) {
+    bottomRegion.innerHTML = `
+      <div class="batch-bar">
+        <span class="batch-label">${esc(L.selectedCount(visSel.length))}</span>
+        <div class="footer-actions">
+          <button class="btn btn-primary" data-action="copy-selected">${ICONS.clip}<span>${esc(L.copySelected(visSel.length))}</span></button>
+          <button class="btn" data-action="zip-selected">${ICONS.zip}<span>${esc(L.zipCopy)}</span></button>
+          <button class="btn" data-action="remove-selected">${esc(L.removeHistory)}</button>
+          <button class="btn-ghost" data-action="clear-selection">${esc(L.cancel)}</button>
+        </div>
+      </div>
+    `;
+  } else if (state.mode === "card") {
+    bottomRegion.innerHTML = `
+      <div class="footer">
+        <span>${L.footerHint(sc)}</span>
+        <div class="footer-actions">
+          ${existingFiles.length > 1 ? `
+            <button class="btn btn-primary" data-action="copy-all">${ICONS.clip}<span>${esc(L.copyAll(existingFiles.length))}</span></button>
+            <button class="btn" data-action="zip-all">${ICONS.zip}<span>${esc(L.zipCopy)}</span></button>
+          ` : ""}
+          <button class="btn-ghost" data-action="switch-dock">${ICONS.history}<span>${esc(L.historyDock(state.historyCount))}</span></button>
+        </div>
+      </div>
+    `;
+  } else {
+    bottomRegion.innerHTML = "";
+  }
+
+  restoreViewState(snap);
+}
+
+/* Single root-level event delegation */
+function bindRootEvents() {
+  const root = document.getElementById("root");
+  if (!root) return;
+
+  root.addEventListener("input", (e) => {
+    const target = e.target;
+    if (target.id === "search-input") {
+      state.query = target.value;
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        loadDockHistory({ preserveToolbar: true });
+      }, 220);
+      return;
+    }
+    if (target.id === "active-rename-input") {
+      state.renameDraft = target.value;
+    }
+  });
+
+  root.addEventListener("keydown", (e) => {
+    const target = e.target;
+    if (target.id === "active-rename-input") {
+      const f = state.files[Number(target.dataset.idx)];
+      if (e.key === "Enter" && f) {
+        e.preventDefault();
+        commitRename(f);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        state.renamingPath = null;
+        render({ preserveToolbar: true });
+      }
+    }
+  });
+
+  root.addEventListener("change", (e) => {
+    const target = e.target;
+    if (target.id === "auto-copy-toggle") {
+      handleToggleAutoCopy(target.checked);
+      return;
+    }
+    if (target.dataset?.action === "select") {
+      const f = state.files[Number(target.dataset.idx)];
+      if (!f) return;
+      if (target.checked) state.selected.add(f.path);
+      else state.selected.delete(f.path);
+      render({ preserveToolbar: true });
+    }
+  });
+
+  root.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-action]");
+    if (!el || el.tagName === "INPUT") return;
+    const action = el.dataset.action;
+    const idx = el.dataset.idx !== undefined ? Number(el.dataset.idx) : -1;
+    const file = idx >= 0 ? state.files[idx] : null;
+    const existingFiles = state.files.filter((f) => f.exists);
+
+    if (action === "copy-file" && file) return handleCopyFiles([file.path], el);
+    if (action === "copy-all") return handleCopyFiles(existingFiles.map((x) => x.path), el);
+    if (action === "copy-selected") return handleCopyFiles(visibleSelectedPaths(), el);
+    if (action === "zip-all") return handleZipAndCopy(existingFiles.map((x) => x.path), el);
+    if (action === "zip-selected") return handleZipAndCopy(visibleSelectedPaths(), el);
+    if (action === "copy-text" && file) return handleCopyText(file.path, el);
+    if (action === "copy-path" && file) return handleCopyPath(file.path, el);
+    if (action === "open" && file) return handleOpenFile(file.path);
+    if (action === "reveal" && file) return handleRevealFile(file.path);
+    if (action === "preview" && file) return handleTogglePreview(file);
+    if (action === "preview-tab" && file) {
+      return ensurePreviewLoaded(file, el.dataset.tab || "visual", false);
+    }
+    if (action === "preview-hd" && file) {
+      return ensurePreviewLoaded(file, "visual", true);
+    }
+    if (action === "sheet-tab" && file) {
+      const pv = state.previews[file.path];
+      if (pv) {
+        pv.activeSheet = Number(el.dataset.sheet || 0);
+        render({ preserveToolbar: true });
+      }
+      return;
+    }
+    if (action === "rename-start" && file) return startRename(file);
+    if (action === "rename-save" && file) return commitRename(file);
+    if (action === "rename-cancel") {
+      state.renamingPath = null;
+      return render({ preserveToolbar: true });
+    }
+    if (action === "toggle-collapse") {
+      state.expandedAll = !state.expandedAll;
+      return render({ preserveToolbar: true });
+    }
+    if (action === "toggle-lang") return handleToggleLang();
+    if (action === "switch-dock") {
+      state.savedCardSnapshot = {
+        title: state.title,
+        files: state.files.slice(),
+        autoCopied: state.autoCopied,
+      };
+      state.mode = "dock";
+      state.selected.clear();
+      return loadDockHistory({ preserveToolbar: false });
+    }
+    if (action === "return-card" && state.savedCardSnapshot) {
+      const snap = state.savedCardSnapshot;
+      state.mode = "card";
+      state.title = snap.title;
+      state.files = snap.files;
+      state.autoCopied = snap.autoCopied;
+      state.loading = false;
+      render({ preserveToolbar: false });
+      callTool("app_refresh_files", { paths: snap.files.map((f) => f.path) })
+        .then((res) => {
+          if (state.mode === "card" && Array.isArray(res.files)) {
+            state.files = res.files;
+            render({ preserveToolbar: false });
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+    if (action === "refresh-dock") return loadDockHistory({ preserveToolbar: true });
+    if (action === "clear-missing") return handleClearMissing();
+    if (action === "remove-selected") return handleRemoveSelected();
+    if (action === "clear-selection") {
+      state.selected.clear();
+      return render({ preserveToolbar: true });
+    }
+    if (action === "filter") {
+      state.filterKind = el.dataset.kind || "all";
+      return loadDockHistory({ preserveToolbar: true });
+    }
+  });
+}
+
+function applyPayload(sc) {
+  if (!sc || typeof sc !== "object") return;
+  state.loading = false;
+  if (sc.mode) {
+    state.mode = sc.mode;
+    if (sc.mode === "card") state.savedCardSnapshot = null;
+  }
+  if (sc.title !== undefined) state.title = sc.title || "";
+  if (Array.isArray(sc.files)) state.files = sc.files;
+  if (typeof sc.autoCopy === "boolean") state.autoCopy = sc.autoCopy;
+  if (typeof sc.localeOverride === "string") {
+    state.localeOverride = sc.localeOverride;
+    syncLang();
+  }
+  state.autoCopied = !!sc.autoCopied;
+  if (Array.isArray(sc.copiedPaths)) state.copiedPaths = sc.copiedPaths;
+  if (sc.platform) state.platform = sc.platform;
+  if (sc.filterKind) state.filterKind = sc.filterKind;
+  if (sc.query !== undefined) state.query = sc.query;
+  if (typeof sc.historyCount === "number") state.historyCount = sc.historyCount;
+  render({ preserveToolbar: false });
+}
+
+function applyHostContext(ctx) {
+  if (!ctx) return;
+  if (ctx.theme) {
+    applyDocumentTheme(ctx.theme);
+    document.documentElement.setAttribute("data-theme", ctx.theme);
+  }
+  if (ctx.styles?.variables) {
+    applyHostStyleVariables(ctx.styles.variables);
+  }
+  if (ctx.locale) {
+    state.hostLocale = ctx.locale;
+    syncLang();
+  }
+}
+
+bindRootEvents();
+
+// Register handlers BEFORE connect() so no host notification is ever missed
+app.ontoolinput = ({ arguments: args }) => {
+  state.loading = true;
+  if (args?.title) state.title = args.title;
+  render({ preserveToolbar: false });
+};
+
+app.ontoolresult = (result) => {
+  applyPayload(result?.structuredContent);
+};
+
+app.ontoolcancelled = () => {
+  state.loading = false;
+  render({ preserveToolbar: false });
+};
+
+app.onhostcontextchanged = (ctx) => {
+  applyHostContext(ctx);
+  render({ preserveToolbar: true });
+};
+
+async function boot() {
+  try {
+    await app.connect();
+    applyHostContext(app.getHostContext());
+  } catch (_) {
+    state.loading = false;
+    render({ preserveToolbar: false });
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="68" y1="68" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- ~10% margin baked in: content fits cleanly inside 14..114 -->
+  <rect x="14" y="14" width="100" height="100" rx="24" fill="url(#bgGrad)"/>
+  <!-- Document sheet -->
+  <path d="M36 32C36 28.6863 38.6863 26 42 26H68L86 44V86C86 89.3137 83.3137 92 80 92H42C38.6863 92 36 89.3137 36 86V32Z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <!-- Folded corner -->
+  <path d="M68 26V39C68 41.7614 70.2386 44 73 44H86L68 26Z" fill="#CBD5E1"/>
+  <!-- Document lines -->
+  <rect x="46" y="54" width="28" height="5" rx="2.5" fill="#94A3B8"/>
+  <rect x="46" y="65" width="22" height="5" rx="2.5" fill="#CBD5E1"/>
+  <rect x="46" y="76" width="16" height="5" rx="2.5" fill="#CBD5E1"/>
+  <!-- File type badge dots (Word blue / PPT orange / PDF red) -->
+  <circle cx="48.5" cy="39.5" r="3.5" fill="#2563EB"/>
+  <circle cx="58.5" cy="39.5" r="3.5" fill="#F97316"/>
+  <!-- Clipboard copy badge -->
+  <circle cx="88" cy="88" r="21" fill="url(#accentGrad)" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- Copy sheets icon inside badge -->
+  <rect x="79" y="83" width="11" height="13" rx="2" stroke="#FFFFFF" stroke-width="2.4" fill="none"/>
+  <path d="M84 83V80C84 78.8954 84.8954 78 86 78H93C94.1046 78 95 78.8954 95 80V89C95 90.1046 94.1046 91 93 91H90" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+</svg>
