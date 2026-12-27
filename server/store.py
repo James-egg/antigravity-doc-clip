@@ -78,13 +78,22 @@ class DocStore:
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(
             str(self.db_path),
-            timeout=15.0,
+            timeout=20.0,
             isolation_level=None,  # Explicit transaction management
         )
         conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA journal_mode=WAL;")
-        conn.execute("PRAGMA synchronous=NORMAL;")
-        conn.execute("PRAGMA busy_timeout=15000;")
+        # Set busy_timeout FIRST before acquiring any lock (such as WAL initialization)
+        conn.execute("PRAGMA busy_timeout=20000;")
+        for attempt in range(8):
+            try:
+                conn.execute("PRAGMA journal_mode=WAL;")
+                conn.execute("PRAGMA synchronous=NORMAL;")
+                break
+            except sqlite3.OperationalError as exc:
+                if "locked" in str(exc).lower() and attempt < 7:
+                    time.sleep(0.03 * (attempt + 1))
+                    continue
+                raise
         return conn
 
     @contextmanager
@@ -92,7 +101,15 @@ class DocStore:
         conn = self._connect()
         try:
             if write:
-                conn.execute("BEGIN IMMEDIATE;")
+                for attempt in range(8):
+                    try:
+                        conn.execute("BEGIN IMMEDIATE;")
+                        break
+                    except sqlite3.OperationalError as exc:
+                        if "locked" in str(exc).lower() and attempt < 7:
+                            time.sleep(0.03 * (attempt + 1))
+                            continue
+                        raise
             yield conn
             if write:
                 conn.execute("COMMIT;")
@@ -119,15 +136,20 @@ class DocStore:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS history (
-                    path_key     TEXT PRIMARY KEY,
-                    path         TEXT NOT NULL,
-                    title        TEXT NOT NULL DEFAULT '',
-                    delivered_at TEXT NOT NULL,
-                    delivered_ts REAL NOT NULL,
-                    source       TEXT NOT NULL DEFAULT 'agent'
+                    path_key      TEXT PRIMARY KEY,
+                    path          TEXT NOT NULL,
+                    title         TEXT NOT NULL DEFAULT '',
+                    delivered_at  TEXT NOT NULL,
+                    delivered_ts  REAL NOT NULL,
+                    source        TEXT NOT NULL DEFAULT 'agent',
+                    file_mtime_ns INTEGER NOT NULL DEFAULT 0
                 );
                 """
             )
+            # Ensure older v0.3.x tables gain `file_mtime_ns` seamlessly
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(history)").fetchall()}
+            if "file_mtime_ns" not in cols:
+                conn.execute("ALTER TABLE history ADD COLUMN file_mtime_ns INTEGER NOT NULL DEFAULT 0;")
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS idx_history_delivered_ts
@@ -272,8 +294,13 @@ class DocStore:
         records: list[dict[str, Any]] = []
         for idx, p in enumerate(paths):
             info = inspect_file(p, include_stats=True)
+            try:
+                mtime_ns = Path(info["path"]).stat().st_mtime_ns if info["exists"] else 0
+            except OSError:
+                mtime_ns = 0
             info["deliveredAt"] = now_iso
             info["deliveredTs"] = base_ts + idx * 1e-4
+            info["fileMtimeNs"] = mtime_ns
             info["title"] = title
             info["source"] = source
             records.append(info)
@@ -283,14 +310,15 @@ class DocStore:
                 pkey = normalize_path_key(r["path"])
                 conn.execute(
                     """
-                    INSERT INTO history (path_key, path, title, delivered_at, delivered_ts, source)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO history (path_key, path, title, delivered_at, delivered_ts, source, file_mtime_ns)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(path_key) DO UPDATE SET
-                        path         = excluded.path,
-                        title        = excluded.title,
-                        delivered_at = excluded.delivered_at,
-                        delivered_ts = excluded.delivered_ts,
-                        source       = excluded.source
+                        path          = excluded.path,
+                        title         = excluded.title,
+                        delivered_at  = excluded.delivered_at,
+                        delivered_ts  = excluded.delivered_ts,
+                        source        = excluded.source,
+                        file_mtime_ns = excluded.file_mtime_ns
                     """,
                     (
                         pkey,
@@ -299,6 +327,7 @@ class DocStore:
                         r["deliveredAt"],
                         r["deliveredTs"],
                         r.get("source", "agent"),
+                        int(r.get("fileMtimeNs", 0)),
                     ),
                 )
             # Cap history table cleanly at MAX_HISTORY newest items

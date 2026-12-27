@@ -89,30 +89,54 @@ def _is_valid_deliverable(p: Path) -> bool:
         return False
 
 
+def _begin_immediate(conn: sqlite3.Connection) -> None:
+    for attempt in range(8):
+        try:
+            conn.execute("BEGIN IMMEDIATE;")
+            return
+        except sqlite3.OperationalError as exc:
+            if "locked" in str(exc).lower() and attempt < 7:
+                time.sleep(0.03 * (attempt + 1))
+                continue
+            raise
+
+
 def _open_db(data_dir: Path) -> sqlite3.Connection:
     data_dir.mkdir(parents=True, exist_ok=True)
     db_path = data_dir / "doc_clip.db"
-    conn = sqlite3.connect(str(db_path), timeout=15.0, isolation_level=None)
+    conn = sqlite3.connect(str(db_path), timeout=20.0, isolation_level=None)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA synchronous=NORMAL;")
-    conn.execute("PRAGMA busy_timeout=15000;")
-    conn.execute("BEGIN IMMEDIATE;")
+    conn.execute("PRAGMA busy_timeout=20000;")
+    for attempt in range(8):
+        try:
+            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA synchronous=NORMAL;")
+            break
+        except sqlite3.OperationalError as exc:
+            if "locked" in str(exc).lower() and attempt < 7:
+                time.sleep(0.03 * (attempt + 1))
+                continue
+            raise
+    _begin_immediate(conn)
     conn.execute(
         "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);"
     )
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS history (
-            path_key     TEXT PRIMARY KEY,
-            path         TEXT NOT NULL,
-            title        TEXT NOT NULL DEFAULT '',
-            delivered_at TEXT NOT NULL,
-            delivered_ts REAL NOT NULL,
-            source       TEXT NOT NULL DEFAULT 'agent'
+            path_key      TEXT PRIMARY KEY,
+            path          TEXT NOT NULL,
+            title         TEXT NOT NULL DEFAULT '',
+            delivered_at  TEXT NOT NULL,
+            delivered_ts  REAL NOT NULL,
+            source        TEXT NOT NULL DEFAULT 'agent',
+            file_mtime_ns INTEGER NOT NULL DEFAULT 0
         );
         """
     )
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(history)").fetchall()}
+    if "file_mtime_ns" not in cols:
+        conn.execute("ALTER TABLE history ADD COLUMN file_mtime_ns INTEGER NOT NULL DEFAULT 0;")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS turn_meta (
@@ -238,7 +262,7 @@ def handle_post_tool_use(payload: dict[str, Any], data_dir: Path) -> dict[str, A
     now = time.time()
     conn = _open_db(data_dir)
     try:
-        conn.execute("BEGIN IMMEDIATE;")
+        _begin_immediate(conn)
         row = conn.execute(
             "SELECT turn_start_ts FROM turn_meta WHERE conv_id = ?",
             (conv_id,),
@@ -377,7 +401,7 @@ def handle_stop(payload: dict[str, Any], data_dir: Path) -> dict[str, Any]:
 
     conn = _open_db(data_dir)
     try:
-        conn.execute("BEGIN IMMEDIATE;")
+        _begin_immediate(conn)
 
         events = conn.execute(
             "SELECT kind, path_key, path, file_mtime_ns, created_ts FROM turn_events WHERE conv_id = ? ORDER BY id ASC",
@@ -417,13 +441,15 @@ def handle_stop(payload: dict[str, Any], data_dir: Path) -> dict[str, Any]:
             ):
                 continue
 
-            # Also check history table in case MCP server wrote directly after file's mtime
+            # Also check history table: if this exact file mtime (or newer) was already
+            # presented by the agent, skip; if the file was overwritten since then
+            # (cur_mtime_ns > file_mtime_ns), treat it as newly unpresented!
             hrow = conn.execute(
-                "SELECT delivered_ts, source FROM history WHERE path_key = ?",
+                "SELECT source, file_mtime_ns FROM history WHERE path_key = ?",
                 (pk,),
             ).fetchone()
             if hrow is not None and hrow["source"] == "agent":
-                if float(hrow["delivered_ts"]) * 1e9 >= cur_mtime_ns - 500_000_000:
+                if int(hrow["file_mtime_ns"] or 0) >= cur_mtime_ns:
                     continue
 
             unpresented.append(str(p.resolve()))
@@ -438,17 +464,22 @@ def handle_stop(payload: dict[str, Any], data_dir: Path) -> dict[str, Any]:
         # Deterministically record in history right inside the same transaction
         now_iso = _utc_now_iso()
         for idx, up in enumerate(unpresented):
+            try:
+                up_mtime_ns = Path(up).stat().st_mtime_ns
+            except OSError:
+                up_mtime_ns = 0
             conn.execute(
                 """
-                INSERT INTO history (path_key, path, title, delivered_at, delivered_ts, source)
-                VALUES (?, ?, '', ?, ?, 'hook')
+                INSERT INTO history (path_key, path, title, delivered_at, delivered_ts, source, file_mtime_ns)
+                VALUES (?, ?, '', ?, ?, 'hook', ?)
                 ON CONFLICT(path_key) DO UPDATE SET
-                    path         = excluded.path,
-                    delivered_at = excluded.delivered_at,
-                    delivered_ts = excluded.delivered_ts,
-                    source       = excluded.source
+                    path          = excluded.path,
+                    delivered_at  = excluded.delivered_at,
+                    delivered_ts  = excluded.delivered_ts,
+                    source        = excluded.source,
+                    file_mtime_ns = excluded.file_mtime_ns
                 """,
-                (_norm_key(up), up, now_iso, now + idx * 1e-4),
+                (_norm_key(up), up, now_iso, now + idx * 1e-4, up_mtime_ns),
             )
 
         auto_row = conn.execute(
